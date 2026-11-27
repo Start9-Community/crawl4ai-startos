@@ -36,3 +36,6 @@ verified, tried, and decided belongs in the commit message and the PR body.
 
 - **Never mount anything at `/home/appuser/.cache`.** The image bakes the Playwright browsers there, and a mount shadows them so no worker can launch Chromium.
 - **Keep the `fix-permissions` oneshot separate from the daemon.** The `outputs` subpath arrives root-owned on every start, and the server runs as `appuser`.
+- **Never point `CRAWL4AI_ARTIFACT_DIR` at a shared volume root.** Upstream's janitor unlinks expired regular files and any non-regular entry it can unlink (such as a symlink) directly under the artifact directory. The daemon mounts only the volume's dedicated `crawl4ai` subpath at `/mnt/volumes/output`; preparation refuses a symlink or non-directory `crawl4ai` entry and falls back to the package volume.
+- **Never chown or chmod a shared volume root or its existing files.** The short-lived prep container creates and, on local/disk grants only, chowns only the volume's `crawl4ai` subfolder (`chown -h`); CIFS grants cannot change ownership and skip the chown. The `fix-permissions` oneshot touches only the package `outputs` subpath.
+- **Grant changes restart the whole service by design.** `getSharedVolumes(effects).const()` in `setupMain` re-runs the static `Daemons.of` chain, so the shared output health check and mount outcome are recomputed on every run.
