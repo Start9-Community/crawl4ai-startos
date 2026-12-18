@@ -129,7 +129,10 @@ by its handler. No action is required while the default is used.
 Before starting the server, the package mounts the selected volume in a
 short-lived container and prepares its dedicated `crawl4ai` subfolder: the entry
 must be absent or a real directory, never a symlink or other file, or the
-service falls back to the package volume. On local and external-drive grants
+service falls back to the package volume. An existing folder is used only when
+it is empty or holds the `.managed-by-crawl4ai` marker directory the package
+creates in it, so the janitor never reaps files the package did not put there;
+any other folder is refused the same way. On local and external-drive grants
 the package hands that folder to `appuser`; CIFS grants skip the chown because
 ownership cannot change. The server then mounts only that subfolder — at the
 fixed subcontainer path `/mnt/volumes/output` — and `CRAWL4AI_ARTIFACT_DIR`
@@ -142,17 +145,18 @@ unlink (such as a symlink) directly inside it, whoever created them;
 subdirectories are left in place because unlink fails. The one-hour TTL and
 2 GiB quota still apply; artifacts are not made durable by a shared volume.
 
-Selecting a volume, changing its grant, revoking it, renaming it or changing its
-availability re-runs `setupMain` and restarts the service (the static daemon
-chain is rebuilt like a token rotation). If the selected volume is unavailable,
-lacks a usable read/write grant, or its `crawl4ai` folder cannot be prepared,
-the service keeps running on its package volume, keeps the stored ID, and
-reports the problem through the **Shared Output Volume** health check. After
-fixing an unusable `crawl4ai` entry, run **Set Output Volume** again to re-apply
-the selection (which restarts the service and retries preparation) or restart
-the service. The selected ID survives updates and restarts; a restored shared
-volume is a new volume with a new ID and no grants, so it must be granted and
-selected again.
+Selecting a volume re-runs `setupMain` and restarts the service (the static
+daemon chain is rebuilt like a token rotation). While one is selected, so does
+any change to a volume granted to Crawl4AI, selected or not: a grant added,
+changed or revoked, a rename, or a change in availability. If the selected
+volume is unavailable, lacks a usable read/write grant, or its `crawl4ai` folder
+cannot be prepared, the service keeps running on its package volume, keeps the
+stored ID, and reports the problem through the **Shared Output Volume** health
+check. After fixing an unusable `crawl4ai` entry, run **Set Output Volume**
+again to re-apply the selection (which restarts the service and retries
+preparation) or restart the service. The selected ID survives updates and
+restarts; a restored shared volume is a new volume with a new ID and no grants,
+so it must be granted and selected again.
 
 ## File Models
 
@@ -263,8 +267,8 @@ destination.
   falls back to the package volume, and fails the health check until it becomes
   usable and is selected again (run the action or restart the service) or
   another option is chosen. Re-applying the same selection restarts the service
-  to retry preparation. Granting, changing or revoking any volume granted to
-  the service also restarts it.
+  to retry preparation. While a shared volume is selected, granting, changing
+  or revoking any volume granted to the service also restarts it.
 - **What happens next** — the daemon restarts with `CRAWL4AI_ARTIFACT_DIR`
   pointing at `/mnt/volumes/output` (the volume's `crawl4ai` subfolder) when
   the selected volume mounted, or at `/var/lib/crawl4ai/outputs` otherwise. The
@@ -405,11 +409,13 @@ behave differently behind the StartOS proxy.
     volume can read and modify the folder.
 12. **A selected shared output volume that is unavailable, read-only, revoked,
     or has an unusable `crawl4ai` entry falls back to the package volume; there
-    is no live remount.** A symlink or non-directory `crawl4ai` entry is refused
-    and never modified. The service restarts when a grant is added, changed,
-    revoked, renamed or becomes available or unavailable. The **Shared Output
-    Volume** health check reports the outcome, and the saved volume ID is kept
-    so the selection returns when the volume does.
+    is no live remount.** A symlink or non-directory `crawl4ai` entry, or a
+    non-empty folder without the package's marker, is refused and never
+    modified. While a shared volume is selected, the service restarts when any
+    grant is added, changed, revoked, renamed or becomes available or
+    unavailable. The **Shared Output Volume** health check reports the outcome,
+    and the saved volume ID is kept so the selection returns when the volume
+    does.
 
 ---
 

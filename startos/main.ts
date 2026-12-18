@@ -3,6 +3,7 @@ import { sdk } from './sdk'
 import { storeJson } from './fileModels/store.json'
 import {
   packageOutputDir,
+  sharedOutputMarker,
   sharedOutputMountpoint,
   sharedOutputSubfolder,
   uiPort,
@@ -65,10 +66,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
           const script = [
             'set -eu',
             `dir=${dir}`,
+            `marker="$dir/${sharedOutputMarker}"`,
             'if [ -L "$dir" ]; then echo "refusing symlink at $dir" >&2; exit 41; fi',
             'if [ -e "$dir" ] && [ ! -d "$dir" ]; then echo "not a directory: $dir" >&2; exit 42; fi',
+            'if [ -d "$dir" ] && { [ -L "$marker" ] || [ ! -d "$marker" ]; } && [ -n "$(find "$dir" -mindepth 1 -maxdepth 1 -print -quit)" ]; then echo "refusing $dir: it holds entries the package did not create" >&2; exit 45; fi',
             'mkdir -p "$dir"',
             'if [ -L "$dir" ] || [ ! -d "$dir" ]; then echo "not a directory: $dir" >&2; exit 43; fi',
+            'mkdir -p "$marker"',
             ...(grant.kind === 'network'
               ? []
               : ['chown -h appuser:appuser "$dir"']),

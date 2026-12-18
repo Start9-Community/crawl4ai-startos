@@ -22,6 +22,7 @@ const dict = {
   '${name} (unavailable)': 17,
   'The selected volume is not a shared volume granted to Crawl4AI': 18,
   'The selected shared volume is granted read-only; artifacts cannot be written to it': 19,
+  '${id} (not granted)': 26,
   // main.ts
   'Shared Output Volume': 20,
   'Using shared volume ${name} (folder crawl4ai)': 21,
@@ -29,7 +30,6 @@ const dict = {
   '${name} is granted read-only; using the package volume': 23,
   '${name} is not available; using the package volume': 24,
   '${name} is not usable (the crawl4ai folder could not be prepared); using the package volume': 25,
-  '${id} (not granted)': 26,
   // init/watchApiToken.ts
   'Set the API token so the server binds a non-loopback interface and StartOS can reach it.': 9,
   // interfaces.ts
