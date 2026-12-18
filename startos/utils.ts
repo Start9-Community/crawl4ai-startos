@@ -12,5 +12,8 @@ export const sharedOutputMountpoint = '/mnt/volumes/output'
 // directly under CRAWL4AI_ARTIFACT_DIR, so never point it at the volume root.
 export const sharedOutputSubfolder = 'crawl4ai'
 
+// Must stay a directory, the one entry type the artifact janitor cannot unlink.
+export const sharedOutputMarker = '.managed-by-crawl4ai'
+
 // Select option key for the package-owned volume; never stored in store.json.
 export const packageOutputVolumeKey = 'package'

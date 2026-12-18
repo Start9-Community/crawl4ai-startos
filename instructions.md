@@ -115,13 +115,14 @@ To put them on a shared volume instead:
 1. In StartOS, open **System → Shared Volumes** and create a volume, or pick one
    you already have.
 2. Give Crawl4AI **Read/write** access to it, either there or on this service's
-   **Shared Volumes** tab. A read-only grant cannot hold artifacts.
+   **Shared Volumes** tab. A **Read** grant cannot hold artifacts.
 3. Run **Set Output Volume** and pick the volume (or **Package volume (default)**
    to switch back).
 
-The service restarts when you change the selection or when access to the
-selected volume changes. New artifacts go into a `crawl4ai` folder on the shared
-volume; existing artifacts are not moved.
+The service restarts when you change the selection and, while a shared volume is
+selected, whenever Crawl4AI's access to any shared volume changes. New artifacts
+go into a `crawl4ai` folder on the shared volume; existing artifacts are not
+moved.
 
 Things to know:
 
@@ -131,14 +132,15 @@ Things to know:
   whoever put them there. Subfolders are left alone, but keep other files out of
   the `crawl4ai` folder; other files in the shared volume are never touched, and
   the server itself only mounts the `crawl4ai` folder.
-- **If the shared volume already has a `crawl4ai` symlink or file**, the service
-  will not use it: it falls back to its package volume and the **Shared Output
+- **If the shared volume already has a `crawl4ai` symlink or file, or a
+  `crawl4ai` folder holding files Crawl4AI did not put there**, the service will
+  not use it: it falls back to its package volume and the **Shared Output
   Volume** health check reports the problem. Rename or remove the entry, then
   run **Set Output Volume** again (or restart the service) to retry.
 - **Artifacts still expire after an hour** on a shared volume, and the 2 GB cap
   still applies. A shared volume does not make them durable.
 - **If the selected volume is unavailable or its access is revoked or changed to
-  read-only**, the service keeps running on its package volume and the **Shared
+  Read**, the service keeps running on its package volume and the **Shared
   Output Volume** health check reports the problem. Reconnect the volume or
   choose another option; a grant change restarts the service by itself.
 - **The selection survives renaming the volume**, because it is tied to the
