@@ -100,10 +100,18 @@ for driver in ("playwright", "patchright"):
   - the server still reads `CRAWL4AI_ARTIFACT_DIR` at startup, `init_store()`
     still creates that directory mode `0700`, and the janitor still reaps
     expired regular files and any non-regular entry it can unlink (such as a
-    symlink) directly inside it. A selected shared volume's dedicated `crawl4ai`
-    subfolder is mounted at `/mnt/volumes/output` and
-    `CRAWL4AI_ARTIFACT_DIR` points at it — never point the variable at the volume
-    root, and keep the preparatory symlink/non-dir check in `startos/main.ts`.
+    symlink) directly inside it, leaving directories in place. The preparatory
+    check in `startos/main.ts` adopts an existing `crawl4ai` folder only when
+    it is empty or holds the `.managed-by-crawl4ai` marker directory, which
+    depends on that directory-survival behavior; it also refuses a symlink,
+    non-directory, or folder whose entries cannot be listed. That check requires
+    `find` in the image with `-mindepth`, `-maxdepth`, `-print`, and `-quit`
+    support (`command -v find`, and test the flags on an empty directory): if a
+    future image removes `find` or changes those flags, existing unmarked
+    `crawl4ai` folders fail closed with exit 46. A
+    selected shared volume's dedicated `crawl4ai` subfolder is mounted at
+    `/mnt/volumes/output` and `CRAWL4AI_ARTIFACT_DIR` points at it — never point
+    the variable at the volume root.
 - Confirm the browsers are still baked into the image, since the package mounts
   nothing for them:
 

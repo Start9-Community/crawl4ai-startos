@@ -120,9 +120,9 @@ To put them on a shared volume instead:
    to switch back).
 
 The service restarts when you change the selection and, while a shared volume is
-selected, whenever Crawl4AI's access to any shared volume changes. New artifacts
-go into a `crawl4ai` folder on the shared volume; existing artifacts are not
-moved.
+selected, whenever a volume granted to Crawl4AI changes: a grant added, changed
+or revoked, a rename, or a change in availability or source. New artifacts go
+into a `crawl4ai` folder on the shared volume; existing artifacts are not moved.
 
 Things to know:
 
@@ -132,11 +132,13 @@ Things to know:
   whoever put them there. Subfolders are left alone, but keep other files out of
   the `crawl4ai` folder; other files in the shared volume are never touched, and
   the server itself only mounts the `crawl4ai` folder.
-- **If the shared volume already has a `crawl4ai` symlink or file, or a
-  `crawl4ai` folder holding files Crawl4AI did not put there**, the service will
-  not use it: it falls back to its package volume and the **Shared Output
-  Volume** health check reports the problem. Rename or remove the entry, then
-  run **Set Output Volume** again (or restart the service) to retry.
+- **If the shared volume already has a `crawl4ai` symlink, file, or non-empty
+  folder without the package's `.managed-by-crawl4ai` marker directory, or a
+  folder whose entries cannot be listed**, the service will not use it: it falls
+  back to its package volume and the **Shared Output Volume** health check
+  reports the problem. Fix, rename, or remove the entry, then run **Set Output
+  Volume** again (or restart the service) to retry. Files added later to an
+  adopted marked folder are still subject to the same cleanup.
 - **Artifacts still expire after an hour** on a shared volume, and the 2 GB cap
   still applies. A shared volume does not make them durable.
 - **If the selected volume is unavailable or its access is revoked or changed to
@@ -157,7 +159,7 @@ Things to know:
   StartOS asks you to confirm first, because every client using the old token
   stops working immediately.
 - **Set Output Volume** — chooses the package volume or a shared volume granted
-  read/write for screenshots and PDFs. See
+  **Read/write** for screenshots and PDFs. See
   [Saving artifacts to a shared volume](#saving-artifacts-to-a-shared-volume).
 
 ## Limitations
@@ -188,7 +190,7 @@ Things to know:
 - **The two pages are readable by anyone who can reach the address**, with no
   token. They show nothing on their own — every button behind them needs the
   token — but if that bothers you, keep the service on addresses you trust.
-- **A shared volume used for artifacts must be granted read/write**, and the
+- **A shared volume used for artifacts must be granted Read/write**, and the
   service only uses its dedicated `crawl4ai` folder. Other files in that folder
   can be removed by the artifact cleanup. On the server's drive or an attached
   drive the folder belongs to the service's user, so other services or users may
